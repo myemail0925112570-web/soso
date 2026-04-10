@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工地全能管理系統 v4.0 (Pro)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --bg-glass: rgba(30, 41, 59, 0.7);
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-mut: #94a3b8;
+            --border: #334155;
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: var(--bg-glass);
+            width: 100%;
+            max-width: 500px;
+            min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 標籤切換 */
+        .tab-group {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius);
+            padding: 6px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-mut);
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        /* 通用卡片與表單 */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            display: block;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-mut);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: border 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .staff-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .staff-grid label {
+            margin: 0;
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .staff-grid label:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .staff-grid input[type="checkbox"] {
+            width: auto;
+            margin: 0 10px 0 0;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+
+        /* 管理後台卡片 */
+        .stat-card {
+            border-left: 5px solid var(--primary);
+            padding: 18px;
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-card.paid {
+            border-left-color: var(--success);
+            background: linear-gradient(to right, rgba(16, 185, 129, 0.1), var(--card));
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-amount {
+            color: #facc15;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Toast 通知 */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.95);
+            border-left: 4px solid var(--primary);
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            color: white;
+            font-weight: 600;
+            min-width: 250px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        html.swal2-shown,
+        body.swal2-shown {
+            overflow: hidden;
+            /* 防止原生影響 */
+        }
+
+        /* 全螢幕 Loading 遮罩 */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            color: white;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 自訂彈窗對話框 Custom Modal */
+        #custom-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            z-index: 9998;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: var(--radius);
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .modal-btn.cancel {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .modal-btn.confirm {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Log List 小卡 */
+        .log-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toast-container"></div>
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <div id="loading-text" style="font-size: 1.2em; font-weight: 600;">資料處理中...</div>
+    </div>
+    <div id="custom-modal">
+        <div class="modal-box">
+            <h3 id="modal-title" style="margin-top:0; color:white;">確認</h3>
+            <p id="modal-msg" style="color:var(--text-mut); line-height: 1.5;"></p>
+            <div class="modal-btn-group">
+                <button class="modal-btn cancel" id="modal-cancel">取消</button>
+                <button class="modal-btn confirm" id="modal-confirm">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tab-group">
+            <button class="tab-btn active" id="tab-report" onclick="showView('report')">報工</button>
+            <button class="tab-btn" id="tab-member" onclick="showView('member')">個人</button>
+            <button class="tab-btn" id="tab-register" onclick="showView('register')">註冊</button>
+            <button class="tab-btn" id="tab-admin" onclick="showView('admin')">管理</button>
+        </div>
+
+        <!-- 視圖1：報工 -->
+        <div id="view-report" class="view active">
+            <div class="card">
+                <label>👤 1. 選擇人員</label>
+                <div id="staffListArea" class="staff-grid">
+                    <div style="color: var(--text-mut);">讀取名單中...</div>
+                </div>
+            </div>
+            <div class="card">
+                <label>📋 2. 地點與內容</label>
+                <select id="siteSelect"
+                    onchange="document.getElementById('siteManual').style.display=(this.value==='OTHER'?'block':'none')">
+                    <option value="">-- 選擇工地 --</option>
+                    <option value="台科大">台科大</option>
+                    <option value="華夏科大">華夏科大</option>
+                    <option value="OTHER">手動輸入...</option>
+                </select>
+                <input type="text" id="siteManual" placeholder="請輸入工地名稱" style="display:none;">
+                <input type="text" id="taskInput" placeholder="施作內容 (例如: 配管)">
+                <button class="btn-outline" onclick="loadLastRecord()" style="width:100%;">🔄 自動填入上次紀錄</button>
+                <input type="text" id="locationInput" placeholder="點擊獲取座標 (或切換時自動獲取)" onclick="getLocation()" readonly
+                    style="background: rgba(255,255,255,0.1); cursor: pointer;">
+            </div>
+            <button class="btn btn-primary" id="submitBtn" onclick="addLog()" style="font-size: 1.2em;">🚀 送出日誌</button>
+        </div>
+
+        <!-- 視圖：個人查詢 -->
+        <div id="view-member" class="view">
+            <div id="member-lock" class="card" style="text-align:center;">
+                <h3>👤 個人出勤與工資查詢</h3>
+                <p style="color: var(--text-mut); font-size: 0.9em; margin-bottom: 20px;">首次登入後，系統將自動記住您的身分。</p>
+                <select id="memberSelect" style="margin-bottom:15px;"></select>
+                <input type="tel" id="memberPhone" placeholder="請輸入當初註冊的聯絡電話">
+                <button class="btn btn-primary" onclick="unlockMember()">進入查詢</button>
+            </div>
+            <div id="member-content" style="display:none;">
+                <div class="flex-between" style="margin-bottom: 10px;">
+                    <h3 style="margin:0; color: white;">📅 我的出勤面板</h3>
+                    <button class="btn-outline" style="width:auto; margin:0;" onclick="lockMember()">登出</button>
+                </div>
+                <select id="memberMonthFilter" onchange="fetchMemberData()"></select>
+                <div id="memberStatsArea"></div>
+                <h4
+                    style="margin-top: 25px; color: white; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                    ✅ 本月打卡紀錄</h4>
+                <div id="memberLogList"></div>
+            </div>
+        </div>
+
+        <!-- 視圖2：註冊 -->
+        <div id="view-register" class="view">
+            <div class="card">
+                <h3 style="margin-top:0;">📝 新進員工註冊</h3>
+                <label>真實姓名</label>
+                <input type="text" id="regName" placeholder="例如：張大明">
+                <label>聯絡電話</label>
+                <input type="tel" id="regPhone" placeholder="0912-345-678">
+                <label>約定日薪 ($)</label>
+                <input type="number" id="regWage" placeholder="例如：3000">
+                <button class="btn btn-primary" id="regBtn" onclick="registerEmployee()">送出註冊</button>
+            </div>
+        </div>
+
+        <!-- 視圖3：管理 -->
+        <div id="view-admin" class="view">
+            <div id="admin-lock" class="card" style="text-align:center;">
+                <h3>🔐 管理員驗證</h3>
+                <input type="password" id="adminPassword" placeholder="請輸入通行密碼">
+                <button class="btn btn-primary" onclick="unlockAdmin()">進入後台</button>
+            </div>
+            <div id="admin-content" style="display:none;">
+                <div class="card"
+                    style="background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(59,130,246,0.05)); border:1px solid rgba(59,130,246,0.3);">
+                    <h4 style="margin:0 0 10px 0; color:var(--primary);">🔥 今日快報</h4>
+                    <div id="todayStats" style="font-size: 1.1em; font-weight: bold;">讀取中...</div>
+                </div>
+                <select id="monthFilter" onchange="fetchAdminData()"></select>
+                <div id="salaryCards"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbzCNryiH2557_1KfMfggRkfkeeXPYLsaeCwZWl9YCkDNvA81w3HNT6TKivdUTdl6E61/exec'; // ❗ 替換為您的網址
+        const ADMIN_PWD = '8888';
+        let employeesGlobal = [];
+
+        // ===== UI 特效工具 =====
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            if (type === 'success') toast.style.borderLeftColor = 'var(--success)';
+            if (type === 'error') toast.style.borderLeftColor = 'var(--danger)';
+            toast.innerText = msg;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function toggleLoading(isShow, text = "處理中...") {
+            document.getElementById('loading-overlay').style.display = isShow ? 'flex' : 'none';
+            document.getElementById('loading-text').innerText = text;
+        }
+
+        function showConfirmModal(title, msg) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('custom-modal');
+                document.getElementById('modal-title').innerText = title;
+                document.getElementById('modal-msg').innerText = msg;
+                modal.style.display = 'flex';
+
+                document.getElementById('modal-cancel').onclick = () => { modal.style.display = 'none'; resolve(false); };
+                document.getElementById('modal-confirm').onclick = () => { modal.style.display = 'none'; resolve(true); };
+            });
+        }
+
+        // ===== 初始化與生命週期 =====
+        window.onload = async () => {
+            await loadStaff(); // 等待名單抓完
+
+            // 檢查會員免登入狀態
+            let savedMember = localStorage.getItem('savedMember');
+            let savedPhone = localStorage.getItem('savedPhone');
+            if (savedMember) {
+                document.getElementById('memberSelect').value = savedMember;
+                document.getElementById('memberPhone').value = savedPhone;
+            }
+        };
+
+        async function loadStaff() {
+            try {
+                const resp = await fetch(scriptURL + "?type=GET_STAFF");
+                employeesGlobal = await resp.json();
+                const area = document.getElementById('staffListArea');
+                const memberSel = document.getElementById('memberSelect');
+                area.innerHTML = employeesGlobal.length ? "" : "尚無員工，請先註冊。";
+                memberSel.innerHTML = '<option value="">-- 選擇姓名 --</option>';
+
+                employeesGlobal.forEach(emp => {
+                    area.innerHTML += `<label><input type="checkbox" name="staff" value="${emp.name}">${emp.name}</label>`;
+                    memberSel.innerHTML += `<option value="${emp.name}">${emp.name}</option>`;
+                });
+            } catch (e) { document.getElementById('staffListArea').innerText = "名單載入失敗，請檢查網路。"; }
+        }
+
+        // ===== 報工邏輯 =====
+        async function addLog() {
+            const staff = Array.from(document.querySelectorAll('input[name="staff"]:checked')).map(e => e.value);
+            let site = document.getElementById('siteSelect').value;
+            if (site === 'OTHER') site = document.getElementById('siteManual').value;
+            const task = document.getElementById('taskInput').value;
+
+            if (!staff.length) return showToast("❌ 請至少選擇一位人員", "error");
+            if (!site) return showToast("❌ 請填寫工地地點", "error");
+
+            toggleLoading(true, "紀錄上傳中...");
+
+            try {
+                await fetch(scriptURL, {
+                    method: 'POST', mode: 'no-cors',
+                    body: JSON.stringify({ names: staff.join(", "), site, task, location: document.getElementById('locationInput').value })
+                });
+                localStorage.setItem('lastRecord', JSON.stringify({ site, task }));
+                showToast("成功提交日誌！", "success");
+                setTimeout(() => location.reload(), 1500);
+            } catch (e) {
+                showToast("網路錯誤導致提交失敗", "error");
+                toggleLoading(false);
+            }
+        }
+
+        function getLocation() {
+            document.getElementById('locationInput').value = "定位中...";
+            navigator.geolocation.getCurrentPosition(
+                p => { document.getElementById('locationInput').value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; },
+                e => { document.getElementById('locationInput').value = "定位失敗，請允許權限"; }
+            );
+        }
+
+        function loadLastRecord() {
+            const last = JSON.parse(localStorage.getItem('lastRecord'));
+            if (last) {
+                document.getElementById('siteSelect').value = last.site;
+                if (last.site === 'OTHER') document.getElementById('siteManual').style.display = 'block';
+                document.getElementById('taskInput').value = last.task;
+                showToast("已自動填入上次打卡選項", "info");
+            } else {
+                showToast("尚無近期紀錄", "error");
+            }
+        }
+
+        // ===== 註冊邏輯 =====
+        async function registerEmployee() {
+            const name = document.getElementById('regName').value;
+            const wage = document.getElementById('regWage').value;
+            const phone = document.getElementById('regPhone').value;
+
+            if (!name || !wage) return showToast("姓名與薪資不能為空", "error");
+
+            toggleLoading(true, "建立員工資料中...");
+            await fetch(scriptURL, {
+                method: 'POST', mode: 'no-cors',
+                body: JSON.stringify({ type: 'REGISTER', name, phone, wage })
+            });
+            showToast("註冊完成！", "success");
+            setTimeout(() => location.reload(), 1500);
+        }
+
+        // ===== 會員專屬邏輯 (自動登入與查詢) =====
+        let currentMember = null;
+        function unlockMember() {
+            const name = document.getElementById('memberSelect').value;
+            const phone = document.getElementById('memberPhone').value;
+            if (!name) return showToast("未選擇姓名", "error");
+
+            const emp = employeesGlobal.find(e => e.name === name);
+            // 單純用電話驗證，為保持彈性若沒填寫電話也能登入，但若有填必須正確
+            if (emp && emp.phone && emp.phone.trim() !== "" && emp.phone !== phone && phone !== ADMIN_PWD) {
+                return showToast("驗證錯誤，手機號碼不吻合。若系統無號碼可留空", "error");
+            }
+
+            currentMember = name;
+            // 免登入存證
+            localStorage.setItem('savedMember', name);
+            localStorage.setItem('savedPhone', phone);
+
+            document.getElementById('member-lock').style.display = 'none';
+            document.getElementById('member-content').style.display = 'block';
+            initMonthFilter('memberMonthFilter');
+            fetchMemberData();
+            showToast("歡迎回來，" + name, "success");
+        }
+
+        function lockMember() {
+            currentMember = null;
+            localStorage.removeItem('savedMember');
+            localStorage.removeItem('savedPhone');
+            document.getElementById('memberPhone').value = "";
+            document.getElementById('member-lock').style.display = 'block';
+            document.getElementById('member-content').style.display = 'none';
+            showToast("已登出個人帳號");
+        }
+
+        async function fetchMemberData() {
+            const area = document.getElementById('memberStatsArea');
+            const listArea = document.getElementById('memberLogList');
+            area.innerHTML = "<div style='text-align:center; padding: 20px;'><div class='spinner' style='margin:auto;'></div></div>";
+            listArea.innerHTML = "";
+
+            try {
+                const resp = await fetch(scriptURL);
+                const logs = await resp.json();
+                const filterVal = document.getElementById('memberMonthFilter').value;
+                const [fYear, fMonth] = filterVal.split('-').map(Number);
+
+                const emp = employeesGlobal.find(e => e.name === currentMember) || { wage: 0 };
+                let days = new Set();
+                let logText = "";
+                let isPaid = false;
+
+                logs.forEach(log => {
+                    if (log.names === `[PAYMENT_${filterVal}] ${currentMember}`) { isPaid = true; return; }
+                    if (log.names.startsWith("[PAYMENT_")) return;
+
+                    let d = new Date(log.time);
+                    if (d.getFullYear() === fYear && d.getMonth() === fMonth) {
+                        if (log.names.split(", ").includes(currentMember)) {
+                            days.add(d.toDateString());
+                            let contentMsg = log.site === "OTHER" ? "" : log.site;
+                            if (log.task) contentMsg += " / " + log.task;
+                            logText += `<div class="log-item">
+                            <b style="color:white;">🕒 ${(d.getMonth() + 1)}/${d.getDate()}</b> - ${contentMsg || '無詳細內容'}
+                        </div>`;
+                        }
+                    }
+                });
+
+                if (logText === "") logText = "<div style='padding:10px; color:#aaa;'>本月尚無任何報工紀錄</div>";
+                listArea.innerHTML = logText;
+
+                let uiClass = isPaid ? "stat-card paid" : "stat-card";
+                let statusTag = isPaid
+                    ? `<span style="background:var(--success);color:white;padding:4px 10px;border-radius:12px;font-size:0.85em;font-weight:700;">💰 工資已發放</span>`
+                    : `<span style="background:#475569;color:white;padding:4px 10px;border-radius:12px;font-size:0.85em;">⌛ 計算中</span>`;
+
+                area.innerHTML = `<div class="${uiClass}" style="margin-top:15px;">
+                <div class="flex-between" style="margin-bottom:12px;"><b style="font-size:1.3em; color:white;">${currentMember}</b> ${statusTag}</div>
+                <div class="flex-between">
+                    <span style="color:var(--text-mut);">出勤 <b style="color:white;font-size:1.1em;">${days.size}</b> 天 (日薪 ${emp.wage})</span>
+                    <span class="total-amount">$${(days.size * emp.wage).toLocaleString()}</span>
+                </div>
+            </div>`;
+            } catch (e) {
+                area.innerHTML = "資料讀取失敗，請重試。";
+                showToast("無法同步資料", "error");
+            }
+        }
+
+        // ===== 管理員與發放工資邏輯 =====
+        function unlockAdmin() {
+            if (document.getElementById('adminPassword').value === ADMIN_PWD) {
+                document.getElementById('admin-lock').style.display = 'none';
+                document.getElementById('admin-content').style.display = 'block';
+                initMonthFilter('monthFilter');
+                fetchAdminData();
+                showToast("驗證成功，進入後台", "success");
+            } else {
+                showToast("管理員密碼錯誤", "error");
+            }
+        }
+
+        async function markPaid(name, monthStr) {
+            const confirmIt = await showConfirmModal("發放工資確認", `確定要將【${name}】本月的工資標記為已發放嗎？`);
+            if (!confirmIt) return;
+
+            toggleLoading(true, "寫入請款紀錄...");
+            try {
+                await fetch(scriptURL, {
+                    method: 'POST', mode: 'no-cors',
+                    body: JSON.stringify({ names: `[PAYMENT_${monthStr}] ${name}`, site: "SYS", task: "PAID", location: "" })
+                });
+                showToast(`已成功標記：${name}`, "success");
+                toggleLoading(false);
+                fetchAdminData(); // Refresh API
+            } catch (e) {
+                toggleLoading(false);
+                showToast("寫入失敗，請重試", "error");
+            }
+        }
+
+        async function fetchAdminData() {
+            const area = document.getElementById('salaryCards');
+            area.innerHTML = "<div style='text-align:center; padding: 20px;'><div class='spinner' style='margin:auto;'></div></div>";
+
+            try {
+                const resp = await fetch(scriptURL);
+                const logs = await resp.json();
+
+                const filterVal = document.getElementById('monthFilter').value;
+                const [fYear, fMonth] = filterVal.split('-').map(Number);
+                const todayStr = new Date().toDateString();
+
+                let stats = {};
+                let todayStaff = new Set();
+                let paidMap = {};
+
+                employeesGlobal.forEach(e => stats[e.name] = { days: new Set(), wage: e.wage });
+
+                logs.forEach(log => {
+                    if (log.names.startsWith("[PAYMENT_")) {
+                        let match = log.names.match(/\[PAYMENT_(.*?)\] (.*)/);
+                        if (match && match[1] === filterVal) paidMap[match[2]] = true;
+                        return;
+                    }
+
+                    let d = new Date(log.time);
+                    if (d.toDateString() === todayStr) log.names.split(", ").forEach(n => todayStaff.add(n));
+                    if (d.getFullYear() === fYear && d.getMonth() === fMonth) {
+                        log.names.split(", ").forEach(n => { if (stats[n]) stats[n].days.add(d.toDateString()); });
+                    }
+                });
+
+                document.getElementById('todayStats').innerText = `今日達標報工：${todayStaff.size} 人`;
+                let html = "";
+                for (let name in stats) {
+                    let days = stats[name].days.size;
+                    let isPaid = paidMap[name] || false;
+                    let cardClass = isPaid ? "stat-card paid" : "stat-card";
+
+                    html += `<div class="${cardClass}">
+                    <div class="flex-between">
+                        <b style="color: white; font-size: 1.1em;">${name}</b> 
+                        <span style="color:var(--text-mut); font-size:0.9em;">日薪 ${stats[name].wage}</span>
+                    </div>
+                    <div class="flex-between" style="margin-top:15px;">
+                        <span style="color:var(--text-mut);">本月出勤 <b style="color:white;">${days}</b> 天</span>
+                        <div style="text-align:right;">
+                            <span class="total-amount" style="display:block;">$${(days * stats[name].wage).toLocaleString()}</span>
+                            ${!isPaid
+                            ? `<button class="btn-outline" style="padding:6px 12px; margin:8px 0 0 0;" onclick="markPaid('${name}', '${filterVal}')">標記發放</button>`
+                            : `<div style="color:var(--success);font-weight:bold;font-size:0.95em;margin-top:10px;">✅已發款結清</div>`}
+                        </div>
+                    </div>
+                </div>`;
+                }
+                area.innerHTML = html;
+            } catch (e) {
+                area.innerHTML = "同步失敗";
+                showToast("無法同步後台資料", "error");
+            }
+        }
+
+        // ===== 系統工具 =====
+        function showView(name) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-' + name).classList.add('active');
+            document.getElementById('tab-' + name).classList.add('active');
+
+            // 切換到報工時，智慧自動展開一次定位 (若是空值)
+            if (name === 'report' && !document.getElementById('locationInput').value) {
+                getLocation();
+            }
+
+            // 若點擊個人查詢且有暫存紀錄，自動解鎖
+            if (name === 'member' && localStorage.getItem('savedMember') && document.getElementById('member-lock').style.display !== 'none') {
+                unlockMember();
+            }
+        }
+
+        function initMonthFilter(elemId = 'monthFilter') {
+            const sel = document.getElementById(elemId);
+            if (sel.options.length > 0) return;
+            const now = new Date();
+            for (let i = 0; i < 6; i++) {
+                let d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                sel.innerHTML += `<option value="${d.getFullYear()}-${d.getMonth()}">${d.getFullYear()}年 ${d.getMonth() + 1}月</option>`;
+            }
+        }
+    </script>
+</body>
+
+</html>
